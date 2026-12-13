@@ -191,7 +191,7 @@ func main() {
     })
 
     // tell discord our intent
-    session.Identify.Intents = discordgo.IntentsAllWithoutPrivileged | discordgo.IntentsGuildMembers
+    session.Identify.Intents = discordgo.IntentsAllWithoutPrivileged
 
     // open discord session
     if err = session.Open(); err != nil {
