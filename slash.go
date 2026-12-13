@@ -47,6 +47,7 @@ var subcommands = []subcommand {
     { "game", "Information on supported copies of MW2", command_game, false },
     { "dlc", "Information on MW2 and IW4x DLC", command_dlc, false },
     { "stats", "Information on IW4x server statistics", command_stats, true },
+    { "servers", "Displays the IW4x servers with the most players", nil, false },
 }
 
 // restart and uptime need the session/uptime so they get a special case in handle_interaction
@@ -91,7 +92,17 @@ func build_commands() ([]*discordgo.ApplicationCommand) {
 // this is the entry for every interaction discord sends the bot
 func handle_interaction(s *discordgo.Session, i *discordgo.InteractionCreate, uptime time.Time) {
     // commands are guild only so Member should always be set
-    if i.Type != discordgo.InteractionApplicationCommand || i.Member == nil {
+    if i.Member == nil {
+        return
+    }
+
+    // the only buttons are on the server list, see servers.go
+    if i.Type == discordgo.InteractionMessageComponent {
+        handle_server_button(s, i)
+        return
+    }
+
+    if i.Type != discordgo.InteractionApplicationCommand {
         return
     }
 
@@ -134,6 +145,9 @@ func handle_interaction(s *discordgo.Session, i *discordgo.InteractionCreate, up
         respond (s, i, &discordgo.InteractionResponseData { Content: "gn" })
         s.Close()
         os.Exit(0)
+
+    case data.Name == command_name && option == "servers":
+        err = respond_servers(s, i)
 
     case data.Name == staff_command_name && option == "uptime":
         err = respond(s, i, &discordgo.InteractionResponseData { Content: "awake for " + time.Since(uptime).String() })

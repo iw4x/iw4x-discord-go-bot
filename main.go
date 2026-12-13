@@ -212,6 +212,9 @@ func main() {
     // the session is ready
     go run_honeypot_counter(session, location, honeypot_bans)
 
+    // fetches the server list for /iw4x servers and the board, see servers.go
+    go run_server_list(session)
+
     // when this function returns, close the session with discord
     defer session.Close()
 

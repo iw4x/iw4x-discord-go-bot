@@ -23,12 +23,19 @@ This is the bot for the [IW4x](https://iw4x.io/) Discord server, and at the mome
 - `/iw4x game` - Information on supported copies of MW2
 - `/iw4x dlc` - Information on MW2 and IW4x DLC
 - `/iw4x stats` - Information on IW4x server statistics
+- `/iw4x servers` - Displays the IW4x servers with the most players
 
 # Current valid staff command list:
 
 - `/iw4x-staff staffhelp` - Displays this help dialog
 - `/iw4x-staff restart` - Sends the bot a signal to restart itself (service manager dependent)
 - `/iw4x-staff uptime` - Displays bot uptime
+
+# Server list
+
+`/iw4x servers` will spawn a server browser, there's also a perpetually updating one in a read only channel
+
+By default, the perpetually updating one will be updated every 2 minutes.
 
 # Building
 
@@ -47,7 +54,7 @@ The environment variable `IW4X_DISCORD_BOT_TOKEN` must be set- and should of cou
 
 All commands are slash commands and are registered with Discord automatically on startup. The bot must be invited with the `applications.commands` scope (in addition to `bot`) for them to appear. The privileged Message Content intent is not required.
 
-Staff commands are restricted to the staff role at runtime. If you'd rather hide `/iw4x-staff` from everyone else entirely, add a role override for it under Server Settings → Integrations.
+Staff commands are restricted to the staff role at runtime. If you'd rather hide `/iw4x-staff` from everyone else entirely, add a role override for it under Server Settings -> Integrations.
 
 # Misc
 

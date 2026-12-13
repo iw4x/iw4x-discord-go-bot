@@ -31,6 +31,7 @@ func command_help() (string, string) {
     "- `/iw4x game` - Information on supported copies of MW2",
     "- `/iw4x dlc` - Information on MW2 and IW4x DLC",
     "- `/iw4x stats` - Information on IW4x server statistics",
+    "- `/iw4x servers` - Displays the IW4x servers with the most players",
     "",
     "If you would like more information about IW4x, visit the official documentation at https://docs." + base_url}
 
