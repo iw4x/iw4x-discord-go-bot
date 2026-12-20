@@ -30,6 +30,8 @@ This is the bot for the [IW4x](https://iw4x.io/) Discord server, and at the mome
 - `/iw4x-staff staffhelp` - Displays this help dialog
 - `/iw4x-staff restart` - Sends the bot a signal to restart itself (service manager dependent)
 - `/iw4x-staff uptime` - Displays bot uptime
+- `/iw4x-staff ban <user_id> [reason]` - Bans a user based on their ID
+- `/iw4x-staff unban <user_id> [reason]` - Unbans a user based on their ID
 
 # Server list
 
@@ -52,7 +54,7 @@ As this produces a single binary, it can simply be run as (preferably) part of a
 
 The environment variable `IW4X_DISCORD_BOT_TOKEN` must be set- and should of course contain the token for the bot.
 
-All commands are slash commands and are registered with Discord automatically on startup. The bot must be invited with the `applications.commands` scope (in addition to `bot`) for them to appear. The privileged Message Content intent is not required.
+All commands are slash commands and are registered with Discord automatically on startup. The bot must be invited with the `applications.commands` scope (in addition to `bot`) for them to appear. No privileged intents are required.
 
 Staff commands are restricted to the staff role at runtime. If you'd rather hide `/iw4x-staff` from everyone else entirely, add a role override for it under Server Settings -> Integrations.
 

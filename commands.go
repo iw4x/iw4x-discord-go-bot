@@ -335,7 +335,9 @@ func command_staffhelp() (string, string) {
 
     var output = []string{"- `/iw4x-staff staffhelp` - Displays this help dialog",
     "- `/iw4x-staff restart` - Sends the bot a signal to restart itself",
-    "- `/iw4x-staff uptime` - Displays bot uptime"}
+    "- `/iw4x-staff uptime` - Displays bot uptime",
+    "- `/iw4x-staff ban <user_id> [reason]` - Bans a user by ID, even if they're not in the server",
+    "- `/iw4x-staff unban <user_id> [reason]` - Unbans a user by ID"}
 
     body := strings.Join(output[:], "\n")
 

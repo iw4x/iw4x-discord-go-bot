@@ -11,6 +11,9 @@ import (
     "os"
     "slices"
     "time"
+    "errors"
+    "net/url"
+    "strconv"
 )
 
 const command_name string = "iw4x"
@@ -55,7 +58,19 @@ var staff_subcommands = []subcommand {
     { "staffhelp", "Displays the staff help dialog", command_staffhelp, false },
     { "restart", "Sends the bot a signal to restart itself", nil, false },
     { "uptime", "Displays bot uptime", nil, false },
+    { "ban", "Bans a user by ID, even if they're not in the server", nil, false },
+    { "unban", "Unbans a user by ID", nil, false },
 }
+
+// args for subcommands that need them
+// user_id is a string instead of a user option so it works for people
+// who aren't currently in the server (preemptive bans)
+var id_options = []*discordgo.ApplicationCommandOption {
+    { Type: discordgo.ApplicationCommandOptionString, Name: "user_id", Description: "ID of the user", Required: true },
+    { Type: discordgo.ApplicationCommandOptionString, Name: "reason", Description: "Reason, shown in the audit log", MaxLength: 400 },
+}
+
+var subcommand_options = map[string][]*discordgo.ApplicationCommandOption { "ban": id_options, "unban": id_options }
 
 // registers all of our commands with discord globally
 // bulk overwrite replaces whatever got registered before so any command removed
@@ -80,6 +95,7 @@ func build_commands() ([]*discordgo.ApplicationCommand) {
         for _, c := range t.list {
             command.Options = append(command.Options, &discordgo.ApplicationCommandOption {
                 Type: discordgo.ApplicationCommandOptionSubCommand, Name: c.name, Description: c.description,
+                Options: subcommand_options[c.name],
             })
         }
 
@@ -117,7 +133,7 @@ func handle_interaction(s *discordgo.Session, i *discordgo.InteractionCreate, up
     list := subcommands
     if data.Name == staff_command_name {
         if !check_permissions(i.Member) {
-            log.Print("iw4x-discord-bot: non-staff user: " + user + " attempted staff command: " + option + "'")
+            log.Print("iw4x-discord-bot: non-staff user: " + user + " attempted staff command: '" + option + "'")
             respond(s, i, &discordgo.InteractionResponseData {
                 Content: "You do not have permission to use this command.",
                 Flags: discordgo.MessageFlagsEphemeral, // only visible to the user who tried to run this command
@@ -148,6 +164,9 @@ func handle_interaction(s *discordgo.Session, i *discordgo.InteractionCreate, up
 
     case data.Name == command_name && option == "servers":
         err = respond_servers(s, i)
+
+    case data.Name == staff_command_name && (option == "ban" || option == "unban"):
+        err = respond_ban(s, i, data.Options[0])
 
     case data.Name == staff_command_name && option == "uptime":
         err = respond(s, i, &discordgo.InteractionResponseData { Content: "awake for " + time.Since(uptime).String() })
@@ -183,6 +202,48 @@ func respond(s *discordgo.Session, i *discordgo.InteractionCreate, data *discord
     return s.InteractionRespond(i.Interaction, &discordgo.InteractionResponse {
         Type: discordgo.InteractionResponseChannelMessageWithSource,
         Data: data,
+    })
+}
+
+func respond_ban(s *discordgo.Session, i *discordgo.InteractionCreate, sub *discordgo.ApplicationCommandInteractionDataOption) (error) {
+    id, reason := "", "No reason given."
+    for _, o := range sub.Options {
+        if o.Name == "user_id" { 
+            id = o.StringValue() 
+        } else if o.Name == "reason" {
+            reason = o.StringValue()
+        }
+    }
+
+    // without the issuer the audit log will just show the bot
+    audit := discordgo.WithAuditLogReason(url.PathEscape(reason + " (by " + i.Member.User.Username + ")"))
+
+    var err error
+    if _, perr := strconv.ParseUint(id, 10, 64); perr != nil {
+        err = errors.New("Not a valid user ID")
+    } else if sub.Name == "unban" {
+        err = s.GuildBanDelete(i.GuildID, id, audit)
+    } else if m, merr := s.GuildMember(i.GuildID, id); merr == nil && check_permissions(m) {
+        err = errors.New("Can't ban staff")
+    } else {
+        err = s.GuildBanCreate(i.GuildID, id, 0, audit)
+    }
+
+    content := "<@" + id + "> (`" + id + "`) " + sub.Name + "ned. Reason: " + reason
+    if err != nil {
+        var rest_err *discordgo.RESTError
+        if errors.As(err, &rest_err) && rest_err.Message != nil {
+            err = errors.New(rest_err.Message.Message) // may return something like "Missing Permissions" or "Unknown Ban"
+        }
+        content = sub.Name + " failed: " + err.Error()
+    }
+
+    log.Print("iw4x-discord-bot: " + content)
+
+    return respond(s, i, &discordgo.InteractionResponseData {
+        Content: content,
+        Flags: discordgo.MessageFlagsEphemeral,
+        AllowedMentions: &discordgo.MessageAllowedMentions {},
     })
 }
 

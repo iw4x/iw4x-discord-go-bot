@@ -19,7 +19,8 @@ const base_url string = "iw4x.io/" // this variable is global and applies to bot
 const x64_population_url string = "http://147.135.10.99:8443/v1/population"
 
 // staff role ID for privileged command authentication
-const staff_role_id string = "1456340616752664833"
+// const staff_role_id string = "1456340616752664833"
+const staff_role_id string = "1372353310366896149"
 
 // the honeypot channel ID
 // the bot will watch this channel and autoban anyone who sends a message there
