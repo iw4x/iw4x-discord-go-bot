@@ -154,7 +154,7 @@ func main() {
                         // convert percentage int to string for output
                         output := "Call Of Duty: Modern Warfare 2 is on sale on [Steam](https://store.steampowered.com/app/10180/Call_of_Duty_Modern_Warfare_2_2009/) for " + sale_percentage + "% off!"
 
-                        _, err := s.ChannelMessageSend("1479998471812546662", output)
+                        _, err := s.ChannelMessageSend("1584324126380925039", output)
                         if err != nil {
                             log.Print("iw4x-discord-bot: failed to send steam sale notification: ", err)
                         }
@@ -164,7 +164,7 @@ func main() {
                     }
                 } else {
                     if is_currently_on_sale {
-                        _, err := s.ChannelMessageSend("1479998471812546662", "The previously announced sale has ended.")
+                        _, err := s.ChannelMessageSend("1584324126380925039", "The previously announced sale has ended.")
                         if err != nil {
                             log.Print("iw4x-discord-bot: failed to send steam sale notification: ", err)
                         }
