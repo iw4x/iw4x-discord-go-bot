@@ -72,7 +72,7 @@ func fetch_master_servers() ([]MasterServer, error) {
 // color codes are stripped and markdown is escaped so server owners cant fuck with
 // the formatting or link anything
 var color_codes = regexp.MustCompile(`\^.`)
-var markdown = regexp.MustCompile("[\\\\*_~`|<>#\\[\\]()-]")
+var markdown = regexp.MustCompile("[\\\\*_~`|<>#\\[\\]():./-]")
 
 func clean(text string) (string) {
     text = strings.Join(strings.Fields(color_codes.ReplaceAllString(text, "")), " ")
