@@ -86,6 +86,7 @@ func create_send_status(s *discordgo.Session) (error) {
 
 func fetch_sale() (string, error) {
     type steam_sale map[string]struct {
+        Success bool `json:"success"`
         Data struct {
             PriceOverview struct {
                 DiscountPercent int `json:"discount_percent"`
@@ -104,12 +105,21 @@ func fetch_sale() (string, error) {
         return "0", err
     }
 
+    if r.StatusCode != http.StatusOK {
+        return "0", fmt.Errorf("%s", r.Status)
+    }
+
     var result steam_sale
     if err := json.Unmarshal(body, &result); err != nil {
         return "0", err
     }
 
-    sale_percentage := result["10180"].Data.PriceOverview.DiscountPercent
+    game, ok := result["10180"]
+    if !ok || !game.Success {
+        return "0", fmt.Errorf("steam returned no price information")
+    }
+
+    sale_percentage := game.Data.PriceOverview.DiscountPercent
     sale_output := strconv.Itoa(sale_percentage)
 
     return sale_output, nil
